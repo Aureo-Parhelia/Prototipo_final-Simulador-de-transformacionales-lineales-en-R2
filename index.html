@@ -1,20 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    
   <meta charset="UTF-8">  
-  <!-- diccionario de texto para los navegadores, UTF-8 es el estandar universal.-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- establece el control de escalado segun pantalla del dispositivo -->
   <title>Simulador de transformaciones lineales</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" 
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
         rel="stylesheet">
-    <!-- conectamos al servidor de google fronts para importar tipografias goats-->
-   <!-- En style, se encuetra la parte CSS (caracteristicas y cualidades de la pagina)-->
   <style>
     :root {
-        /* Variables globales y su real paleta de colores 
-        Sirve como las variables universales de c++ pero para los colores*/
       --bg-principal: #0b0f19;
       --bg-panel: #131a2c;
       --bg-tarjeta: #1c263f;
@@ -27,36 +20,30 @@
       --color-movimiento: #ff2a2a;
       --color-destino: #00ff66;
     }
-    /* * sirve como selector univeral
-    el box-sizing:border-box para que mida exacatamente lo que ponemos, si es 100px lo es, xd.
-     */
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    /*  */
     body {
       font-family: 'Inter', sans-serif; 
       background-color: var(--bg-principal);
       color: var(--color-texto);
-      display: flex; /* colocamos al menu en la izquierda */
-      height: 100vh; /* altura de la pantalla papa */
-      overflow: hidden; /*Elimina desplazamiento de barras en los bordes de pantalla  */
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
     }
 
-    /* --- menu lateral papay --- */
     .sidebar {
-      width: 340px; /* tamaño fijo de 340 px */
+      width: 340px;
       background-color: var(--bg-panel);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      box-shadow: 10px 0 30px rgba(0,0,0,0.5); /* añade una sombra oscura: efecto */
+      box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+      z-index: 10;
     }
-    /* encabezamiento, tal cual */
     .header {
       padding: 20px;
       background: linear-gradient(135deg, #1e2942, #131a2c); 
       border-bottom: 1px solid var(--border);
     }
-    /*  */
     .header h1 {
       font-size: 1.1rem;
       font-weight: 700;
@@ -79,6 +66,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+      transition: all 0.3s ease;
     }
 
     .titulo-tarjeta {
@@ -90,32 +78,81 @@
       font-weight: 600;
     }
 
-    /* --- componentes--- */
+    /* Modulo de estado independiente para el contador */
+    .contenedor-contador {
+      background: rgba(0, 242, 254, 0.05);
+      border: 1px solid rgba(0, 242, 254, 0.15);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .label-contador {
+      color: #94a3b8;
+    }
+    .valor-contador {
+      color: var(--color-cno);
+      font-family: monospace;
+      font-weight: 700;
+    }
+    .contenedor-contador.limite-alcanzado {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    .contenedor-contador.limite-alcanzado .valor-contador {
+      color: #ef4444;
+    }
+
     label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
     select, input[type="number"] {
       width: 100%; padding: 10px; background: rgba(0,0,0,0.3);
       border: 1px solid var(--border); border-radius: 6px;
       color: white; font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: var(--color-cno);
     }
 
-    /*los btn te sirven para convertir textos planos en botones con esquinas redondeas*/
     .btn { 
       width: 100%; padding: 12px; border: none; border-radius: 6px; 
       font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; 
     }
     .btn-primary { background: linear-gradient(135deg, var(--color-cno), 
-                var(--color-esmeralda)); color: #0b0f19; }
-    .btn-success { background: #00ff66; color: #0b0f19; margin-top: 8px; }
+                  var(--color-esmeralda)); color: #0b0f19; }
+    .btn-primary:disabled { background: #334155; color: #94a3b8; 
+                          cursor: not-allowed; opacity: 0.6; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; 
                 border: 1px solid rgba(239, 68, 68, 0.2); margin-top: 8px; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
 
-    .leyenda { display: flex; flex-direction: column; gap: 6px; 
-                margin-top: 10px; font-size: 0.75rem; }
+    .leyenda { display: flex; flex-direction: column; gap: 6px;
+              margin-top: 10px; font-size: 0.75rem; }
     .leyenda-item { display: flex; align-items: center; gap: 8px; }
     .leyenda-color { width: 10px; height: 10px; border-radius: 2px; }
 
-    /* --- area del plano --- */
-    /*  Toma el tamaño que hay de la pantalla hacia el plano cartesiano*/
+    .alerta-sidebar {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      display: none;
+    }
+    .alerta-sidebar.advertencia {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #f59e0b;
+    }
+    .alerta-sidebar.peligro {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f43f5e;
+    }
+
     .workspace {
       flex-grow: 1;
       display: flex;
@@ -134,106 +171,111 @@
 
     canvas { display: block; cursor: crosshair; }
 
-    /*   ajustes para darle un flujo normal a la pagina*/
     .hud {
       position: absolute; top: 20px; left: 20px;
       background: rgba(19, 26, 44, 0.9); border: 1px solid var(--border);
       padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 0.8rem;
+      color: #94a3b8;
     }
   </style>
 </head>
 
-<!-- Aquie abrimos la estructura de nuestra pagina web. -->
 <body>
 
-<!-- el aside representa nuestra parte izuqierda. -->
   <aside class="sidebar">
     <div class="header">
-      <h1>Simulador de tranformaciones lineales</h1>
+      <h1>Simulador de transformaciones lineales</h1>
     </div>
     <div class="contenido-sidebar">
-      <!-- EL div sirve para agrupar elementos-->
+      
       <div class="tarjeta">
-        <div class="titulo-tarjeta">Figura</div>
-        <!-- EL button, el boton que al darle click ordena las siguientes funciones-->
+        <div class="titulo-tarjeta">Figura Base</div>
         <button class="btn btn-primary" id="btn-cerrar" onclick="consolidar()" 
                 style="display: none;">Cerrar y crear figura</button>
-        <button class="btn btn-danger" onclick="reiniciar()">Limpiar</button>
+        <button class="btn btn-danger" onclick="reiniciar()">Limpiar Todo</button>
         
         <div class="leyenda">
           <div class="leyenda-item"><div class="leyenda-color" 
-                style="background: var(--color-inicial)"></div> Inicial</div>
+            style="background: var(--color-inicial)"></div> Inicial (Estado Actual)</div>
           <div class="leyenda-item"><div class="leyenda-color" 
-                style="background: var(--color-movimiento)"></div> En movimiento</div>
-          <div class="leyenda-item"><div class="leyenda-color" 
-                style="background: var(--color-destino)"></div> Destino final</div>
+            style="background: var(--color-movimiento)"></div> En transformación</div>
+          <div class="leyenda-item"><div class="leyenda-color"
+            style="background: var(--color-destino)"></div> Destino calculado</div>
         </div>
       </div>
 
       <div class="tarjeta" id="tarjeta-op" style="display: none;">
-        <div class="titulo-tarjeta">Transformaciones lineales</div>
-        <label>opciones</label>
+        <div class="titulo-tarjeta">Transformaciones</div>
+        
+        <div class="contenedor-contador" id="bloque-contador">
+          <span class="label-contador">Historial acumulado</span>
+          <span class="valor-contador" id="contador-transformaciones">0 / 10 ops</span>
+        </div>
+        
+        <label>Operación lineal</label>
         <select id="tipo-transformacion" onchange="actualizarUI()">
-          <option value="rotacion">Rotación </option>
-          <option value="escalado">Escalonamiento (homotesia) </option>
+          <option value="rotacion">Rotación</option>
+          <option value="escalado">Escalamiento (homotecia)</option>
           <option value="reflexionX">Reflexión eje X</option>
           <option value="reflexionY">Reflexión eje Y</option>
-          <option value="reflexionOrigen">Reflexión sobre el origen </option>
+          <option value="reflexionOrigen">Reflexión sobre el origen</option>
         </select>
         
         <div id="param-input-container" style="margin: 12px 0;">
-          <label id="param-label">Ángulo (Grados sexagesimales)</label>
-          <input type="number" id="param-val" value="90">
+          <label id="param-label">Ángulo (Máx ±360°)</label>
+          <input type="number" id="param-val" value="90" min="-360" 
+                max="360" oninput="validarInputsRealtime()">
         </div>
 
-        <button class="btn btn-primary" id="btn-ejecutar" onclick="animarTransformacion()">Transformar</button>
+        <div class="alerta-sidebar" id="alerta-ux-sidebar"></div>
+
+        <button class="btn btn-primary" id="btn-ejecutar" style="margin-top: 10px;" 
+                onclick="animarTransformacion()">Transformar</button>
       </div>
 
     </div>
   </aside>
- <!-- EL main representa del centro a la derecha de la pagina-->
+
   <main class="workspace">
-    <div class="hud" id="hud">X: 0, Y: 0 | Zoom: 1.0x</div>
+    <div class="hud" id="hud">Zoom Auto: 1.0x | Puntos: 0</div>
     <div class="canvas-container">
       <canvas id="plano" width="800" height="800"></canvas>
     </div>
   </main>
-  <!-- Aqui en el script como lo dice, usamos java script para darle la parte logica
-   al programa. -->
-  <script>
-    // Aqui tomamos las etiquetas del canvas para darle forma
 
+  <script>
     const canvas = document.getElementById("plano");
     const ctx = canvas.getContext("2d");
     const hud = document.getElementById("hud");
+    const alertaUX = document.getElementById("alerta-ux-sidebar");
+    const contadorBadge = document.getElementById("contador-transformaciones");
+    const bloqueContador = document.getElementById("bloque-contador");
+    const btnEjecutar = document.getElementById("btn-ejecutar");
 
-    // Vectores coordenados
     let puntos = []; 
     let puntosOrigenAnim = [];
     let puntosRojosMov = [];
     let puntosVerdesDestino = [];
 
-    // Control de flujo secuencial, para ver en que paso esta dirigienodse el programa
     let consolidada = false;
     let animando = false;
     let arrastrando = false;
 
-    // Puntos de anclaje para el arrastre libre
+    let numTransformaciones = 0;
+    const MAX_TRANSFORMACIONES = 10; 
+
     let mouseInicioX = 0;
     let mouseInicioY = 0;
     let puntosInicioArrastre = [];
 
-    // Escala base
     let unidadPixel = 50; 
     let unidadPixelDestino = 50;
 
-    // diseño del plano ---------------------
     function dibujarPlano() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
 
-      // Rejilla de fondo
       ctx.strokeStyle = "#161f30";
       ctx.lineWidth = 1;
       for (let i = 0; i <= canvas.width / 2; i += unidadPixel) {
@@ -243,12 +285,11 @@
         ctx.beginPath(); ctx.moveTo(0, cy - i); ctx.lineTo(canvas.width, cy - i); ctx.stroke();
       }
 
-      // Ejes coordenados principales
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "#0ea5e9"; // Eje X
+      ctx.strokeStyle = "#0ea5e9"; 
       ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(canvas.width, cy); ctx.stroke();
       
-      ctx.strokeStyle = "#2563eb"; // Eje Y
+      ctx.strokeStyle = "#2563eb"; 
       ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, canvas.height); ctx.stroke();
     }
 
@@ -274,7 +315,6 @@
       ctx.lineWidth = grosor;
       ctx.stroke();
 
-      // vertices Iluminados
       listaPuntos.forEach(p => {
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -296,16 +336,46 @@
         dibujarPoligono(puntosVerdesDestino, "#00ff66", 1.5, true); 
         dibujarPoligono(puntosRojosMov, "#ff2a2a", 3, false);      
       } else if (arrastrando) {
-        dibujarPoligono(puntosInicioArrastre, "rgba(0, 102, 255, 0.25)", 1.5, true); // Sombra de origen
-        dibujarPoligono(puntos, "#ff2a2a", 3, false); // Figura moviéndose en rojo vivo
+        dibujarPoligono(puntosInicioArrastre, "rgba(0, 102, 255, 0.25)", 1.5, true); 
+        dibujarPoligono(puntos, "#ff2a2a", 3, false); 
       } else {
         dibujarPoligono(puntos, "#0066ff", 3, false);             
       }
 
-      hud.innerText = `Zoom Auto: ${(unidadPixel / 50).toFixed(1)}x | Puntos: ${puntos.length}`;
+      evaluarLimitesUX();
+      hud.innerText = `Zoom Auto: ${(unidadPixel / 50).toFixed(2)}x | Puntos: ${puntos.length}`;
     }
 
-    // --- encomando auto escala elastica ---
+    function evaluarLimitesUX() {
+      if (numTransformaciones >= MAX_TRANSFORMACIONES) {
+        mostrarAlertaLateral("peligro", `<strong>Límite alcanzado:</strong><br>
+Máximo 10 operaciones. Limpie el plano para reiniciar.`);
+        btnEjecutar.disabled = true;
+        bloqueContador.classList.add("limite-alcanzado");
+        return;
+      }
+
+      let extremoDetectado = false;
+      puntos.forEach(([x, y]) => {
+        if (Math.abs(x) > 1200 || Math.abs(y) > 1200) extremoDetectado = true;
+      });
+
+      if (extremoDetectado) {
+       mostrarAlertaLateral("advertencia", "<strong>Aviso de rendimiento:</strong><br>"+
+                            "La figura se encuentra en coordenadas muy lejanas. " +
+                            "El cálculo matemático continuo podría ralentizar los" +
+                            "fotogramas del lienzo.");
+      } else {
+        validarInputsRealtime();
+      }
+    }
+
+    function mostrarAlertaLateral(tipo, htmlContent) {
+      alertaUX.className = `alerta-sidebar ${tipo}`;
+      alertaUX.innerHTML = htmlContent;
+      alertaUX.style.display = "block";
+    }
+
     function ajustarPlanoAutomatico(lista) {
       if (lista.length === 0) return;
       let maxCoord = 1;
@@ -321,20 +391,16 @@
       }
     }
 
-    // --- INTERSECCIÓN INTELIGENTE (Caja de colisión para figuras libres) ---
     function cursorCercaDeFigura(xf, yf) {
       if (puntos.length === 0) return false;
-      
-      // Obtener los límites geográficos (Bounding Box) de tu figura
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       puntos.forEach(([x, y]) => {
         if (x < minX) minX = x; if (x > maxX) maxX = x;
         if (y < minY) minY = y; if (y > maxY) maxY = y;
       });
-
-      // Añadir un pequeño margen de tolerancia extra alrededor de la figura para facilitar el agarre
       const margen = 1.2;
-      return (xf >= minX - margen && xf <= maxX + margen && yf >= minY - margen && yf <= maxY + margen);
+      return (xf >= minX - margen && xf <= maxX + margen && yf >= minY - 
+      margen && yf <= maxY + margen);
     }
 
     function obtenerCoordenadasPlano(e) {
@@ -346,22 +412,18 @@
       return [x, y];
     }
 
-    // --- CAPTURA DE EVENTOS DE MOUSE MEJORADOS ---
-    // Aqui detectamos los puntos para dibujar la figura
     canvas.addEventListener("mousedown", (e) => {
       if (animando) return;
       const [xf, yf] = obtenerCoordenadasPlano(e);
 
       if (!consolidada) {
-        // PASO 1: Colocar puntos libres perfectamente en cruz o estrella
-        puntos.push([Math.round(xf), Math.round(yf)]);
+        puntos.push([Math.round(xf * 100) / 100, Math.round(yf * 100) / 100]);
         if (puntos.length >= 3) {
           document.getElementById("btn-cerrar").style.display = "block";
         }
         ajustarPlanoAutomatico(puntos);
         render();
       } else {
-        // PASO 2: Arrastre Libre - Si haces clic en la figura o cerca de ella, la agarras de inmediato
         if (cursorCercaDeFigura(xf, yf)) {
           arrastrando = true;
           canvas.style.cursor = "grabbing";
@@ -371,18 +433,15 @@
         }
       }
     });
-    // aqui, si el interruptor arrastrar esta encendio, calcula la distancia de 
-    // desplazamineto y desplaza la figura a tiempo real por el plano 
+
     canvas.addEventListener("mousemove", (e) => {
       const [xf, yf] = obtenerCoordenadasPlano(e);
       
       if (!arrastrando && consolidada) {
-        // Cambiar el ícono del mouse para avisarte si estás sobre la zona de arrastre
         canvas.style.cursor = cursorCercaDeFigura(xf, yf) ? "grab" : "crosshair";
       }
 
       if (arrastrando && consolidada) {
-        // Traslación pura continua por diferencia de vectores del mouse
         const deltaX = xf - mouseInicioX;
         const deltaY = yf - mouseInicioY;
 
@@ -396,22 +455,17 @@
       }
     });
 
-    // aqui, apaga el interrupot arrastando y aproxima las lineas de los puntos hacia
-    // la cuadricula, evitamos numeros grandes. 
     canvas.addEventListener("mouseup", () => {
       if (arrastrando) {
         arrastrando = false;
         canvas.style.cursor = "grab";
-        // Al soltar, imantamos los puntos finales al entero más cercano para mantener la exactitud limpia en el plano
-        puntos = puntos.map(([x, y]) => [Math.round(x), Math.round(y)]);
+        puntos = puntos.map(([x, y]) => [Math.round(x * 100) / 100, 
+                            Math.round(y * 100) / 100]);
         ajustarPlanoAutomatico(puntos);
         render();
       }
     });
 
-    // --- transciciones de flujo  ---
-    // sirve para el cerrar y crear figura, cuando se presiona ese boton,
-    // automaticamente mostramos el panel de transformaciones. 
     function consolidar() {
       if (puntos.length < 3) return;
       consolidada = true;
@@ -421,42 +475,95 @@
     }
 
     function actualizarUI() {
-  const tipo = document.getElementById("tipo-transformacion").value;
-  const container = document.getElementById("param-input-container");
-  
-  if (tipo === "rotacion") {
-    container.innerHTML = `<label>Ángulo (Grados)</label><input type="number" id="param-val" value="90">`;
-  } else if (tipo === "escalado") {
-    container.innerHTML = `
-      <label>Multiplicador Eje X (kx)</label>
-      <input type="number" id="param-val-x" value="2" step="0.5">
-      <label style="margin-top: 8px;">Multiplicador Eje Y (ky)</label>
-      <input type="number" id="param-val-y" value="1" step="0.5">
-    `;
-  } else {
-    container.innerHTML = ""; 
-  }
-}
+      const tipo = document.getElementById("tipo-transformacion").value;
+      const container = document.getElementById("param-input-container");
+      alertaUX.style.display = "none"; 
+      
+      if (tipo === "rotacion") {
+        container.innerHTML = `<label>Ángulo (Grados: Rango ±360°)</label><input 
+                              type="number" id="param-val" value="90" min="-360" max="360" 
+                              oninput="validarInputsRealtime()">`;
+      } else if (tipo === "escalado") {
+        container.innerHTML = `
+          <label>Homotecia Eje X (kx) [Rango: -10 a 10]</label>
+          <input type="number" id="param-val-x" value="2" step="0.5" min="-10" 
+            max="10" oninput="validarInputsRealtime()">
+          <label style="margin-top: 8px;">Homotecia Eje Y (ky) [Rango: -10 a 10]</label>
+          <input type="number" id="param-val-y" value="2" step="0.5" min="-10" max="10" 
+            oninput="validarInputsRealtime()">
+        `;
+      } else {
+        container.innerHTML = ""; 
+      }
+      validarInputsRealtime();
+    }
 
-    // --- operaciones matriciales  ---
-    function animarTransformacion() {
-      if (animando || puntos.length === 0) return;
+    function validarInputsRealtime() {
+      if (numTransformaciones >= MAX_TRANSFORMACIONES) return;
 
       const tipo = document.getElementById("tipo-transformacion").value;
-      const input = document.getElementById("param-val");
-      const valor = input ? parseFloat(input.value) : 0;
+      alertaUX.style.display = "none";
+      btnEjecutar.disabled = false;
 
+      if (tipo === "rotacion") {
+        const input = document.getElementById("param-val");
+        if (!input) return;
+        let v = parseFloat(input.value);
+        if (v > 360 || v < -360) {
+mostrarAlertaLateral("advertencia", "<strong>Ángulo Excedido:</strong><br>" +
+                    "El valor se limitará estrictamente al rango de ±360° "+
+                    "para evitar bucles de renderizado redundantes.");          
+          if(v > 360) input.value = 360;
+          if(v < -360) input.value = -360;
+        }
+      } else if (tipo === "escalado") {
+        const inputX = document.getElementById("param-val-x");
+        const inputY = document.getElementById("param-val-y");
+        if (!inputX || !inputY) return;
+
+        let kx = parseFloat(inputX.value);
+        let ky = parseFloat(inputY.value);
+
+        if (Math.abs(kx) > 10 || Math.abs(ky) > 10) {
+mostrarAlertaLateral("advertencia", "<strong>Escala Extrema:</strong><br>" +
+                                   "Los factores de homotecia superiores a ±10 " +
+                                   "saturan la visibilidad espacial. " +
+                                   "Se han acotado automáticamente.");          
+          if(kx > 10) inputX.value = 10;   if(kx < -10) inputX.value = -10;
+          if(ky > 10) inputY.value = 10;   if(ky < -10) inputY.value = -10;
+        }
+
+        if (kx === 0 || ky === 0) {
+mostrarAlertaLateral("peligro", "<strong>Dimensión Nula (0):</strong><br>" +
+                               "Multiplicar por cero provocará la pérdida " +
+                               "irreversible de las dimensiones de la figura. " +
+                               "Use un factor distinto.");          
+                               btnEjecutar.disabled = true;
+        }
+      }
+    }
+
+    function animarTransformacion() {
+      if (animando || puntos.length === 0 || numTransformaciones 
+          >= MAX_TRANSFORMACIONES) return;
+
+      const tipo = document.getElementById("tipo-transformacion").value;
       let M = [[1, 0], [0, 1]];
 
       if (tipo === "rotacion") {
-      const rad = (valor * Math.PI) / 180;
-      M = [[Math.cos(rad), -Math.sin(rad)], [Math.sin(rad), Math.cos(rad)]];
-    } else if (tipo === "escalado") {
-      // Capturamos los dos valores independientes de la interfaz
-      const kx = parseFloat(document.getElementById("param-val-x").value) || 1;
-      const ky = parseFloat(document.getElementById("param-val-y").value) || 1;
-      // Matriz de escalonamiento: [[kx, 0], [0, ky]]
-      M = [[kx, 0], [0, ky]];
+        const input = document.getElementById("param-val");
+        let valor = input ? parseFloat(input.value) : 0;
+        if (valor > 360) valor = 360; if (valor < -360) valor = -360;
+
+        const rad = (valor * Math.PI) / 180;
+        M = [[Math.cos(rad), -Math.sin(rad)], [Math.sin(rad), Math.cos(rad)]];
+      } else if (tipo === "escalado") {
+        let kx = parseFloat(document.getElementById("param-val-x").value);
+        let ky = parseFloat(document.getElementById("param-val-y").value);
+        if (kx > 10) kx = 10; if (kx < -10) kx = -10; if (kx === 0) kx = 1;
+        if (ky > 10) ky = 10; if (ky < -10) ky = -10; if (ky === 0) ky = 1;
+
+        M = [[kx, 0], [0, ky]];
       } else if (tipo === "reflexionX") {
         M = [[1, 0], [0, -1]];
       } else if (tipo === "reflexionY") {
@@ -467,8 +574,8 @@
 
       puntosOrigenAnim = JSON.parse(JSON.stringify(puntos));
       puntosVerdesDestino = puntos.map(([x, y]) => [
-        M[0][0] * x + M[0][1] * y,
-        M[1][0] * x + M[1][1] * y
+        Math.round((M[0][0] * x + M[0][1] * y) * 1000) / 1000,
+        Math.round((M[1][0] * x + M[1][1] * y) * 1000) / 1000
       ]);
 
       const escalaOrigen = unidadPixel;
@@ -477,10 +584,11 @@
       unidadPixel = escalaOrigen;
 
       animando = true;
+      btnEjecutar.disabled = true;
       let t = 0;
 
       function step() {
-        t += 0.02;
+        t += 0.025; 
         if (t > 1) t = 1;
 
         const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -498,18 +606,30 @@
         } else {
           animando = false;
           puntos = JSON.parse(JSON.stringify(puntosVerdesDestino));
+          
+          numTransformaciones++;
+          contadorBadge.innerText = `${numTransformaciones} / ${MAX_TRANSFORMACIONES} ops`;
+          
+          btnEjecutar.disabled = false;
           render();
         }
       }
       requestAnimationFrame(step);
     }
-
+    
     function reiniciar() {
       puntos = []; puntosOrigenAnim = []; puntosRojosMov = []; puntosVerdesDestino = [];
       consolidada = false; animando = false; arrastrando = false;
+      numTransformaciones = 0;
       unidadPixel = 50; unidadPixelDestino = 50;
+      
+      contadorBadge.innerText = `0 / ${MAX_TRANSFORMACIONES} ops`;
+      bloqueContador.classList.remove("limite-alcanzado");
+      btnEjecutar.disabled = false;
+      
       document.getElementById("btn-cerrar").style.display = "none";
       document.getElementById("tarjeta-op").style.display = "none";
+      alertaUX.style.display = "none";
       render();
     }
 
